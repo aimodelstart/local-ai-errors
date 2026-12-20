@@ -1,0 +1,126 @@
+[
+  {
+    "id": "OLL-01",
+    "tool": "Ollama",
+    "signature": "model '<name>' not found",
+    "match": [
+      "model '",
+      "' not found"
+    ],
+    "observe": "Confirm the failing request’s exact model tag and which server received it.",
+    "check": "On that same server, compare the exact name with the local /api/tags inventory. A similarly named tag is not evidence that the requested tag exists.",
+    "limits": "A transport failure or a 404 on the list endpoint is not this error; a listed tag still does not prove the model can run.",
+    "source": "https://github.com/ollama/ollama/blob/8a71c43b48a2f3adc89651b62d0ee95060f08cea/server/routes.go#L339-L363"
+  },
+  {
+    "id": "OLL-02",
+    "tool": "Ollama",
+    "signature": "input exceeds maximum context length and cannot be truncated further",
+    "match": [
+      "input exceeds maximum context length and cannot be truncated further"
+    ],
+    "observe": "Check the context requested by the app and whether it prepended history, documents or a template.",
+    "check": "In a fresh test request, shorten a copy of the input or omit an attachment. Keep the original conversation and files intact.",
+    "limits": "This is the pinned server’s input-processing limit. It is not a test of VRAM or the model card’s advertised context.",
+    "source": "https://github.com/ollama/ollama/blob/8a71c43b48a2f3adc89651b62d0ee95060f08cea/server/routes.go#L1340-L1364"
+  },
+  {
+    "id": "HF-01",
+    "tool": "Hugging Face Hub",
+    "signature": "GatedRepoError",
+    "match": [
+      "GatedRepoError"
+    ],
+    "observe": "Open the publisher’s exact model page and confirm its access status while signed in to the authorized account.",
+    "check": "If you have already been granted access, check that your local tool uses that same identity. Never paste a token into this diagnostic.",
+    "limits": "An identity or token cannot override publisher approval or the repository’s terms.",
+    "source": "https://github.com/huggingface/huggingface_hub/blob/be0facfca4a5ef2237a728ae1a51cdfc7e623465/src/huggingface_hub/errors.py#L343-L360"
+  },
+  {
+    "id": "HF-02",
+    "tool": "Hugging Face Hub",
+    "signature": "RevisionNotFoundError",
+    "match": [
+      "RevisionNotFoundError"
+    ],
+    "observe": "Check the branch, tag or commit named by the command on that exact repository’s revision picker.",
+    "check": "Correct the revision in a copied command and preview the intended files before downloading weights.",
+    "limits": "This is about a revision, not a missing filename. Do not silently change from a fixed revision to main.",
+    "source": "https://github.com/huggingface/huggingface_hub/blob/be0facfca4a5ef2237a728ae1a51cdfc7e623465/src/huggingface_hub/errors.py#L409-L431"
+  },
+  {
+    "id": "HF-03",
+    "tool": "Hugging Face Hub",
+    "signature": "RemoteEntryNotFoundError",
+    "match": [
+      "RemoteEntryNotFoundError"
+    ],
+    "observe": "Find the exact case-sensitive filename and subfolder in the selected remote revision.",
+    "check": "Copy the verified relative path into your request. For a sharded model, use the manifest or official file list to identify all required parts.",
+    "limits": "A missing remote file differs from LocalEntryNotFoundError and does not establish an access or authentication problem.",
+    "source": "https://github.com/huggingface/huggingface_hub/blob/be0facfca4a5ef2237a728ae1a51cdfc7e623465/src/huggingface_hub/errors.py#L445-L487"
+  },
+  {
+    "id": "COM-01",
+    "tool": "ComfyUI",
+    "signature": "IMPORT FAILED",
+    "match": [
+      "IMPORT FAILED"
+    ],
+    "observe": "Read the preceding traceback for the named package in the active ComfyUI process, not another installation.",
+    "check": "Compare the package’s documented requirements with that installation’s environment. Save a workflow copy and redact private log details before sharing.",
+    "limits": "A package import result is not proof that any particular node type registered. Do not install dependencies globally just to silence the error.",
+    "source": "https://github.com/Comfy-Org/ComfyUI/blob/4ff9e8438fef74e5953a852e9ce22b738f0c837a/nodes.py#L2399-L2411"
+  },
+  {
+    "id": "COM-02",
+    "tool": "ComfyUI",
+    "signature": "Value not in list",
+    "match": [
+      "Value not in list"
+    ],
+    "observe": "Read the named input field and allowed choices. If it is ckpt_name, the input is a checkpoint name, not a missing node type.",
+    "check": "Open the corresponding node in a workflow copy and compare the available options to the exact filename in the running installation.",
+    "limits": "The same validation wording applies to other dropdowns. Do not move or rename unrelated files.",
+    "source": "https://github.com/Comfy-Org/ComfyUI/blob/4ff9e8438fef74e5953a852e9ce22b738f0c837a/execution.py#L1099-L1120"
+  },
+  {
+    "id": "COM-03",
+    "tool": "ComfyUI",
+    "signature": "Node '<title>' not found. The custom node may not be installed.",
+    "match": [
+      "Node '",
+      "The custom node may not be installed."
+    ],
+    "observe": "Identify the node type from a trusted copy of the workflow. Names shown in the UI can be different from the internal type.",
+    "check": "Check the running installation’s node picker and startup log. If the expected package already exists, investigate its import or version first.",
+    "limits": "Do not install an unfamiliar package just because it has a similar name. The validation error does not prove why the type is absent.",
+    "source": "https://github.com/Comfy-Org/ComfyUI/blob/4ff9e8438fef74e5953a852e9ce22b738f0c837a/execution.py#L1176-L1209"
+  },
+  {
+    "id": "LLA-01",
+    "tool": "llama.cpp",
+    "signature": "illegal split file idx: <n> (file: <path>), model must be loaded with the first split",
+    "match": [
+      "illegal split file idx:",
+      "model must be loaded with the first split"
+    ],
+    "observe": "Compare the path passed to the runner with the publisher’s manifest or shard list; identify the first part from the same release.",
+    "check": "In a copy of your startup command, point at that first part and leave all original names and files unchanged.",
+    "limits": "A zero-based metadata index is not the number displayed in a conventional one-based filename.",
+    "source": "https://github.com/ggml-org/llama.cpp/blob/18e1bd7e513971330432b4d0f5b217cf5237dbc1/src/llama-model-loader.cpp#L605-L619"
+  },
+  {
+    "id": "LLA-02",
+    "tool": "llama.cpp",
+    "signature": "invalid split count, given: <n> splits, but expected <n>",
+    "match": [
+      "invalid split count, given:",
+      "splits, but expected"
+    ],
+    "observe": "Compare the explicit file list supplied to the loader against the expected count for the same publisher, revision and build.",
+    "check": "Remove duplicate arguments in a copied command and verify the official list before requesting any missing part.",
+    "limits": "This message refers to a split-count mismatch in the pinned loader branch; count alone does not establish integrity or compatibility.",
+    "source": "https://github.com/ggml-org/llama.cpp/blob/18e1bd7e513971330432b4d0f5b217cf5237dbc1/src/llama-model-loader.cpp#L619-L643"
+  }
+]
